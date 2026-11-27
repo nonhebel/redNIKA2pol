@@ -14,12 +14,17 @@
 !   so the same science scan can be corrected with several calibrators
 ! - inner/outer Tukey taper radii for the science map passed as inputs
 !   (&4, &5) instead of being hardcoded
+! - 2026/11/27: science and calibrator file names (&1, &2) are passed
+!   WITHOUT the .fits extension, and IDFBNAME is no longer used.
+!   IDFBNAME truncates the file name at the first '.', which broke the
+!   output file names for source names containing a dot (e.g. g75.5).
 
 ! Inputs:
 ! -------
-! &1 = science scan (I,Q,U cube), stored in "red/"
-! &2 = instrumental polarization pattern (calibrator I,Q,U cube, one scan only),
+! &1 = science scan (I,Q,U cube) file name WITHOUT the .fits extension,
 !      stored in "red/"
+! &2 = instrumental polarization pattern (calibrator I,Q,U cube, one scan
+!      only) file name WITHOUT the .fits extension, stored in "red/"
 ! &3 = calibrator scan ID, used in output file names
 ! &4 = inner radius of the Tukey taper mask for the science map [arcsec]
 !      (taper_radius1_m, e.g. 250)
@@ -63,11 +68,14 @@ sic\define character*512 olFnOut_corr   ! filename of corrected science scan
 
 ! ------------------------------------------------------
 
-let scienceScan &1
-let leakPat &2
+let scanFilNoFITS &1
+let leakPatNoFITS &2
 let leakPatID &3
 let taper_radius1_m &4
 let taper_radius2_m &5
+
+let scienceScan 'scanFilNoFITS'".fits"
+let leakPat 'leakPatNoFITS'".fits"
 
 ! ------------------------------------------------------
 
@@ -115,8 +123,6 @@ rea 'leakPat'
 let paralAngLeak 'PARALLANGAV'  ! [rad] read directly from the header of indiv. .fits map
 let elevLeak 'ELMIDD*dtor'      ! [rad] idem
 
-let leakPatNoFITS 'IDFBNAME'
-
 ! ------------------------------------------------------
 
 ! - read the parallactic angle of each indiv. map [rad]
@@ -137,8 +143,6 @@ rea 'scienceScan'
 
 let paralAngScan 'PARALLANGAV'  ! [rad] read directly from the header of indiv. .fits map
 let elevScan 'ELMIDD*dtor'      ! [rad] idem
-
-let scanFilNoFITS 'IDFBNAME'		! file name without .fits extension
 
 let olFnOut_corr 'scanFilNoFITS'"_"'leakPatID'"_IP_corrected.fits"
 
@@ -264,6 +268,5 @@ sys "rm -f "'oDirName''leakPatNoFITS'"_"'leakPatID'"_rot2_cen.fits"
 ! ------------------------------------------------------
 
 exit
-
 
 

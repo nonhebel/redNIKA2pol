@@ -382,6 +382,11 @@ def _run_one_correction(task):
     """Run corr_instr_pol_1scan.piic for one (science, calibrator, array) task.
     Runs PIIC inside an isolated tmp_i directory (own cwd and own
     $HOME/.gag/logs) to avoid collisions between concurrent workers.
+
+    The science and calibrator file names are passed to PIIC WITHOUT the
+    .fits extension (``Path.stem``), so that PIIC does not have to derive
+    them via IDFBNAME, which truncates at the first '.' and breaks source
+    names containing a dot (e.g. g75.5).
     """
     i, science_p, science_id, calib_p, calib_id, final_p = task
     tmp_dir = base / f"tmp_{i}" 
@@ -401,7 +406,7 @@ def _run_one_correction(task):
     command = (
         f"source {REAL_HOME}/.bashrc; gagpiic; "
         f"piic -nl @ {base}/corr_instr_pol_1scan "
-        f"{science_p.name} {calib_p.name} {calib_id} "
+        f"{science_p.stem} {calib_p.stem} {calib_id} "
         f"{TAPER_RADII[0]} {TAPER_RADII[1]} ;"
         f"rm PIIC*"
     )
