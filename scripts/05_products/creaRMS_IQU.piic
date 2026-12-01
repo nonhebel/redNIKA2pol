@@ -9,19 +9,38 @@
 ! - Output name taken from IDFBNAME of the input cube (cube now read
 !   before the weights so that IDFBNAME refers to the cube).
 ! - Leftover rmsI/Q/U.fits are deleted at the start.
+! 2026/12/01:
+! - The cube (&1) is now given WITHOUT the .fits extension, and IDFBNAME
+!   is no longer used. IDFBNAME truncates the file name at the first '.',
+!   which broke the output name for source names containing a dot
+!   (e.g. g75.5). The weight cube and polygons (&2-&5) are still given as
+!   full filenames.
+
+! Inputs:
+! -------
+! &1 = I,Q,U cube file name WITHOUT the .fits extension
+! &2 = weight (rgw) cube, full file name
+! &3 = polygon for Stokes I rms, full file name
+! &4 = polygon for Stokes Q rms, full file name
+! &5 = polygon for Stokes U rms, full file name
+
+! Output:
+! -------
+! <&1>_rms.fits
 
 sic\define charact cubeName*256 rgwName*256 polName_I*256 polName_Q*256 polName_U*256 cubeNoFits*256
  
-let cubeName &1
+let cubeNoFits &1
 let rgwName &2
 let polName_I &3
 let polName_Q &4
 let polName_U &5
 
+let cubeName 'cubeNoFits'".fits"
+
 init hist
 
 rea 'cubeName'
-let cubeNoFits 'IDFBNAME'                                ! file name without .fits extension
 store IQUs
 
 rea 'rgwName'

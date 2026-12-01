@@ -87,7 +87,7 @@ def run_bsm(in_dir, out_dir, map_path, bsm_val):
     """
     command = (
         f"source ~/.bashrc; gagpiic; piic -nl @ bsm "
-        f"{in_dir} {out_dir} {map_path.name} {bsm_val}; "
+        f"{in_dir} {out_dir} {Path(map_path).stem} {bsm_val}; "
         f"rm PIIC*"
     )
     subprocess.run(
@@ -257,8 +257,9 @@ def main():
 
             for map_path, rgw_path in zip(maps_list, rgw_list):
 
-                bsm_map = map_path.replace(".fits", f"_bsm{BSM}.fits")
-                bsm_rgw = rgw_path.replace(".fits", f"_bsm{BSM}.fits")
+                # Expected bsm.piic output: <name without .fits>_bsm{BSM}.fits
+                bsm_map = f"{Path(map_path).stem}_bsm{BSM}.fits"
+                bsm_rgw = f"{Path(rgw_path).stem}_bsm{BSM}.fits"
 
                 # Checking if bsm files already exist
                 bsm_map_out = red_dir / bsm_map

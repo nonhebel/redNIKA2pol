@@ -77,10 +77,14 @@ sfx = "" if BSM == 1 else f"_bsm{BSM}"
 def run_bsm(in_dir, out_dir, map_path, bsm_val):
     """
     Execute the bsm.piic script to smooth a map to BSM value.
+
+    The map is passed WITHOUT the .fits extension (``Path.stem``) so that
+    PIIC does not have to derive it via IDFBNAME, which truncates at the
+    first '.' and breaks source names containing a dot (e.g. g75.5).
     """
     command = (
         f"source ~/.bashrc; gagpiic; piic -nl @ bsm "
-        f"{in_dir} {out_dir} {map_path.name} {bsm_val}; "
+        f"{in_dir} {out_dir} {map_path.stem} {bsm_val}; "
         f"rm PIIC*"
     )
     print("RUN:", command)
@@ -90,10 +94,15 @@ def run_create_rms(map_path, rgw_path, I_pol_path, Q_pol_path, U_pol_path):
     """
     Execute the creaRMS_IQU.piic script to write the RMS map for given science 
     map.
+
+    The science map is passed WITHOUT the .fits extension (``Path.stem``) so
+    that PIIC does not have to derive it via IDFBNAME, which truncates at the
+    first '.' and breaks source names containing a dot (e.g. g75.5). The
+    other inputs are passed as full file names.
     """
     command = (
         f"source ~/.bashrc; gagpiic; piic -nl @ creaRMS_IQU "
-        f"{map_path.name} {rgw_path.name} {I_pol_path.name} {Q_pol_path.name} {U_pol_path.name} ; "
+        f"{map_path.stem} {rgw_path.name} {I_pol_path.name} {Q_pol_path.name} {U_pol_path.name} ; "
         f"rm PIIC*"
     )
     print("RUN:", command)
